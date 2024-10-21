@@ -1,7 +1,14 @@
 {% extends 'base.html' %}
 
 {% block content %}
-
+{% load i18n %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        if (window.innerWidth < 768) {
+            window.location.href = '{% url "mobile_video_lessons" %}';
+        }
+    });
+</script>
 <style>
     .video-lessons {
       display: flex;

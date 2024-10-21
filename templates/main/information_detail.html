@@ -1,6 +1,14 @@
 {% extends 'base.html' %}
 
 {% block content %}
+{% load i18n %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        if (window.innerWidth < 768) {
+            window.location.href = '{% url "mobile_information_detail" info_id=information.id %}';
+        }
+    });
+</script>
 <style>
     .crypto-info {
     display: flex;
@@ -123,8 +131,8 @@
         </form>
     </header>
 
-    <h1 style="margin-top: 60px; font-family: 'Roboto', sans-serif; font-weight: 600; font-size: 25px;">{{
-        information.title }}</h1>
+    <h1 style="margin-top: 60px; font-family: 'Roboto', sans-serif; font-weight: 600; font-size: 25px;">
+        {{ information.title }}</h1>
     <p style="font-family: 'Roboto', sans-serif; font-weight: 600; font-size: 25px;">{{ information.info_text }}</p>
     <a href="{% url 'information' %}">Orqaga qaytish</a>
 
