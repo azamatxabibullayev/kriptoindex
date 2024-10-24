@@ -1,11 +1,37 @@
 {% extends 'base.html' %}
 
 {% block content %}
+{% load i18n %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        if (window.innerWidth < 768) {
+            window.location.href = '{% url "mobile_note_delete" pk=note.pk %}';
+        }
+    });
+</script>
+<style>
+    .btn {
+        height: 50px;
+        border-radius: 20px;
+        background-color: #fb8b5d;
+        color: white;
+        font-size: 18px;
+        padding: 5px;
+        border: none;
+        cursor: pointer;
+        text-align: center;
+        display: flex; /* Enable flexbox to center text vertically */
+        justify-content: center; /* Center text horizontally */
+        align-items: center; /* Center text vertically */
+        text-decoration: none;
+        margin-bottom: 50px;
+    }
+</style>
 <h1>O'chirishni tasdiqlash</h1>
 <p>Siz rostan ham "{{ note.title }}" ni o'chirmoqchimisiz ?</p>
 <form method="post">
     {% csrf_token %}
-    <button type="submit">Ha, o'chirilsin</button>
+    <button type="submit" class="btn">Ha, o'chirilsin</button>
     <a href="{% url 'note_list' %}">Orqaga</a>
 </form>
 {% endblock %}
