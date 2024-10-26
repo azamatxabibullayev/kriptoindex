@@ -15,7 +15,7 @@ SECRET_KEY = '***REMOVED***'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['3.35.230.224', '127.0.0.1']
+ALLOWED_HOSTS = ['3.35.230.224', '127.0.0.1', 'kriptoindex.com', 'www.kriptoindex.com']
 
 # Application definition
 
