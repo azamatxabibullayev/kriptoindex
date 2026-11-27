@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm, AuthenticationForm
 from django.contrib.auth.tokens import default_token_generator
+from django.contrib.sites.shortcuts import get_current_site
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
@@ -80,27 +81,29 @@ def user_logout(request):
     return redirect('login')
 
 
+def _send_password_reset_email(request, user, template_name):
+    """Email a reset link built from the host and scheme of the current request."""
+    context = {
+        'email': user.email,
+        'domain': get_current_site(request).domain,
+        'site_name': 'Website',
+        'uid': urlsafe_base64_encode(force_bytes(user.pk)),
+        'user': user,
+        'token': default_token_generator.make_token(user),
+        'protocol': request.scheme,
+    }
+    message = render_to_string(template_name, context)
+    send_mail("Password Reset Requested", message, settings.DEFAULT_FROM_EMAIL, [user.email],
+              fail_silently=False)
+
+
 def password_reset_request(request):
     if request.method == "POST":
         password_reset_form = PasswordResetForm(request.POST)
         if password_reset_form.is_valid():
             data = password_reset_form.cleaned_data['email']
-            associated_users = CustomUser.objects.filter(email=data)
-            if associated_users.exists():
-                for user in associated_users:
-                    subject = "Password Reset Requested"
-                    email_template_name = "users/password_reset_email.html"
-                    c = {
-                        "email": user.email,
-                        'domain': 'kriptoindex.uz',
-                        'site_name': 'Website',
-                        "uid": urlsafe_base64_encode(force_bytes(user.pk)),
-                        "user": user,
-                        'token': default_token_generator.make_token(user),
-                        'protocol': 'https',
-                    }
-                    email = render_to_string(email_template_name, c)
-                    send_mail(subject, email, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
+            for user in CustomUser.objects.filter(email=data):
+                _send_password_reset_email(request, user, "users/password_reset_email.html")
             return redirect("password_reset_done")
     password_reset_form = PasswordResetForm()
     return render(request=request, template_name="users/password_reset.html",
@@ -213,22 +216,8 @@ def mobile_password_reset_request(request):
         password_reset_form = PasswordResetForm(request.POST)
         if password_reset_form.is_valid():
             data = password_reset_form.cleaned_data['email']
-            associated_users = CustomUser.objects.filter(email=data)
-            if associated_users.exists():
-                for user in associated_users:
-                    subject = "Password Reset Requested"
-                    email_template_name = "users/password_reset_email_mobile.html"
-                    c = {
-                        "email": user.email,
-                        'domain': 'kriptoindex.uz',
-                        'site_name': 'Website',
-                        "uid": urlsafe_base64_encode(force_bytes(user.pk)),
-                        "user": user,
-                        'token': default_token_generator.make_token(user),
-                        'protocol': 'https',
-                    }
-                    email = render_to_string(email_template_name, c)
-                    send_mail(subject, email, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
+            for user in CustomUser.objects.filter(email=data):
+                _send_password_reset_email(request, user, "users/password_reset_email_mobile.html")
             return redirect("password_reset_done_mobile")
     password_reset_form = PasswordResetForm()
     return render(request=request, template_name="users/password_reset_mobile.html",
