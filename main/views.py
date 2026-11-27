@@ -1,5 +1,6 @@
 from collections import defaultdict
 from home.models import FearGreedIndex
+from .access import allowed_types, has_subscription, restrict_content
 from .forms import NoteForm
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, get_object_or_404, redirect
@@ -100,25 +101,15 @@ def news_view(request):
     return render(request, 'main/news.html', context)
 
 
-def analysis_view(request):
-    user = request.user
+def _analyses_by_date(user):
+    """Group analyses by date, split into those the user can open and those locked behind a higher plan."""
     accessible_analyses = Analysis.objects.none()
     inaccessible_analyses = Analysis.objects.none()
 
     if user.is_authenticated:
-        if hasattr(user, 'premium_user'):
-            user_type = user.premium_user.premium_type
-            if user_type == 'pro':
-                accessible_analyses = Analysis.objects.filter(analysis_type__in=['normal', 'standard', 'pro'])
-            elif user_type == 'standard':
-                accessible_analyses = Analysis.objects.filter(analysis_type__in=['normal', 'standard'])
-                inaccessible_analyses = Analysis.objects.filter(analysis_type='pro')
-            else:
-                accessible_analyses = Analysis.objects.filter(analysis_type='normal')
-                inaccessible_analyses = Analysis.objects.filter(analysis_type__in=['standard', 'pro'])
-        else:
-            accessible_analyses = Analysis.objects.filter(analysis_type='normal')
-            inaccessible_analyses = Analysis.objects.filter(analysis_type__in=['standard', 'pro'])
+        types = allowed_types(user)
+        accessible_analyses = Analysis.objects.filter(analysis_type__in=types)
+        inaccessible_analyses = Analysis.objects.exclude(analysis_type__in=types)
 
     grouped_accessible_analyses = defaultdict(list)
     grouped_inaccessible_analyses = defaultdict(list)
@@ -142,10 +133,13 @@ def analysis_view(request):
             'inaccessible': grouped_inaccessible_analyses.get(date, [])
         }
 
-    context = {
-        'combined_analyses': combined_analyses,
-    }
+    return combined_analyses
 
+
+def analysis_view(request):
+    context = {
+        'combined_analyses': _analyses_by_date(request.user),
+    }
     return render(request, 'main/analyses.html', context)
 
 
@@ -199,19 +193,7 @@ def note_details(request, pk):
 
 def lesson_view(request):
     user = request.user
-    lessons = Lesson.objects.none()
-
-    if user.is_authenticated:
-        if hasattr(user, 'premium_user'):
-            user_type = user.premium_user.premium_type
-            if user_type == 'pro':
-                lessons = Lesson.objects.order_by('-id').filter(lesson_type__in=['normal', 'standard', 'pro'])
-            else:
-                lessons = Lesson.objects.order_by('-id').filter(lesson_type__in=['normal', 'standard'])
-        else:
-            lessons = Lesson.objects.order_by('-id').filter(lesson_type='normal')
-    else:
-        lessons = Lesson.objects.order_by('-id').filter(lesson_type='normal')
+    lessons = Lesson.objects.order_by('-id').filter(lesson_type__in=allowed_types(user))
 
     paginator = Paginator(lessons, 2)
     page_number = request.GET.get('page')
@@ -220,11 +202,12 @@ def lesson_view(request):
     context = {
         'lessons': page_obj,
         'page_obj': page_obj,
-        'is_premium': hasattr(user, 'premium_user'),
+        'is_premium': has_subscription(user),
     }
     return render(request, 'main/lessons.html', context)
 
 
+@restrict_content(Lesson, 'lesson_type', 'lessons', require_subscription=True)
 def lesson_detail(request, id):
     lesson = get_object_or_404(Lesson, id=id)
     page_number = request.GET.get('page', 1)
@@ -238,26 +221,7 @@ def lesson_detail(request, id):
 def indicator_view(request):
     query = request.GET.get('q', None)
     user = request.user
-    indicators = Indicator.objects.none()
-
-    if user.is_authenticated:
-        if hasattr(user, 'premium_user'):
-            if user.premium_user.premium_type == 'pro':
-                indicators = Indicator.objects.order_by('-id').filter(
-                    Q(indicator_type__in=['normal', 'standard', 'pro'])
-                )
-            else:
-                indicators = Indicator.objects.order_by('-id').filter(
-                    Q(indicator_type__in=['normal', 'standard'])
-                )
-        else:
-            indicators = Indicator.objects.order_by('-id').filter(
-                Q(indicator_type='normal')
-            )
-    else:
-        indicators = Indicator.objects.order_by('-id').filter(
-            Q(indicator_type='normal')
-        )
+    indicators = Indicator.objects.order_by('-id').filter(indicator_type__in=allowed_types(user))
 
     if query:
         indicators = indicators.filter(
@@ -272,12 +236,13 @@ def indicator_view(request):
         'indicators': page_obj,
         'page_obj': page_obj,
         'user_type': getattr(user, 'user_type', 'anonymous'),
-        'is_premium': hasattr(user, 'premium_user'),
+        'is_premium': has_subscription(user),
         'query': query,
     }
     return render(request, 'main/indicators.html', context)
 
 
+@restrict_content(Indicator, 'indicator_type', 'indicators', require_subscription=True)
 def indicator_detail(request, id):
     indicator = get_object_or_404(Indicator, id=id)
     page_number = request.GET.get('page', 1)
@@ -290,20 +255,7 @@ def indicator_detail(request, id):
 
 
 def books_view(request):
-    user = request.user
-    books = Book.objects.none()
-
-    if user.is_authenticated:
-        if hasattr(user, 'premium_user'):
-            user_type = user.premium_user.premium_type
-            if user_type == 'pro':
-                books = Book.objects.filter(book_type__in=['normal', 'standard', 'pro'])
-            else:
-                books = Book.objects.filter(book_type__in=['normal', 'standard'])
-        else:
-            books = Book.objects.filter(book_type='normal')
-    else:
-        books = Book.objects.filter(book_type='normal')
+    books = Book.objects.filter(book_type__in=allowed_types(request.user))
 
     context = {
         'books': books,
@@ -311,6 +263,7 @@ def books_view(request):
     return render(request, 'main/books.html', context)
 
 
+@restrict_content(Book, 'book_type', 'books', kwarg='book_id')
 def book_view(request, book_id):
     book = get_object_or_404(Book, id=book_id)
     context = {
@@ -331,19 +284,7 @@ def mobile_landing(request):
 
 def mobile_lessons(request):
     user = request.user
-    lessons = Lesson.objects.none()
-
-    if user.is_authenticated:
-        if hasattr(user, 'premium_user'):
-            user_type = user.premium_user.premium_type
-            if user_type == 'pro':
-                lessons = Lesson.objects.order_by('-id').filter(lesson_type__in=['normal', 'standard', 'pro'])
-            else:
-                lessons = Lesson.objects.order_by('-id').filter(lesson_type__in=['normal', 'standard'])
-        else:
-            lessons = Lesson.objects.order_by('-id').filter(lesson_type='normal')
-    else:
-        lessons = Lesson.objects.order_by('-id').filter(lesson_type='normal')
+    lessons = Lesson.objects.order_by('-id').filter(lesson_type__in=allowed_types(user))
 
     paginator = Paginator(lessons, 3)
     page_number = request.GET.get('page')
@@ -352,11 +293,12 @@ def mobile_lessons(request):
     context = {
         'lessons': page_obj,
         'page_obj': page_obj,
-        'is_premium': hasattr(user, 'premium_user'),
+        'is_premium': has_subscription(user),
     }
     return render(request, 'main/lessons_mobile.html', context)
 
 
+@restrict_content(Lesson, 'lesson_type', 'mobile_lessons', require_subscription=True)
 def mobile_lesson_detail(request, id):
     lesson = get_object_or_404(Lesson, id=id)
     page_number = request.GET.get('page', 1)
@@ -468,26 +410,7 @@ def mobile_news_view(request):
 def mobile_indicator_view(request):
     query = request.GET.get('q', None)
     user = request.user
-    indicators = Indicator.objects.none()
-
-    if user.is_authenticated:
-        if hasattr(user, 'premium_user'):
-            if user.premium_user.premium_type == 'pro':
-                indicators = Indicator.objects.order_by('-id').filter(
-                    Q(indicator_type__in=['normal', 'standard', 'pro'])
-                )
-            else:
-                indicators = Indicator.objects.order_by('-id').filter(
-                    Q(indicator_type__in=['normal', 'standard'])
-                )
-        else:
-            indicators = Indicator.objects.order_by('-id').filter(
-                Q(indicator_type='normal')
-            )
-    else:
-        indicators = Indicator.objects.order_by('-id').filter(
-            Q(indicator_type='normal')
-        )
+    indicators = Indicator.objects.order_by('-id').filter(indicator_type__in=allowed_types(user))
 
     if query:
         indicators = indicators.filter(
@@ -502,12 +425,13 @@ def mobile_indicator_view(request):
         'indicators': page_obj,
         'page_obj': page_obj,
         'user_type': getattr(user, 'user_type', 'anonymous'),
-        'is_premium': hasattr(user, 'premium_user'),
+        'is_premium': has_subscription(user),
         'query': query,
     }
     return render(request, 'main/indicators_mobile.html', context)
 
 
+@restrict_content(Indicator, 'indicator_type', 'mobile_indicators', require_subscription=True)
 def mobile_indicator_detail(request, id):
     indicator = get_object_or_404(Indicator, id=id)
     page_number = request.GET.get('page', 1)
@@ -569,51 +493,7 @@ def mobile_note_delete(request, pk):
 
 
 def mobile_analysis_view(request):
-    user = request.user
-    accessible_analyses = Analysis.objects.none()
-    inaccessible_analyses = Analysis.objects.none()
-
-    # Check user subscription type
-    if user.is_authenticated:
-        if hasattr(user, 'premium_user'):
-            user_type = user.premium_user.premium_type
-            if user_type == 'pro':
-                accessible_analyses = Analysis.objects.filter(analysis_type__in=['normal', 'standard', 'pro'])
-            elif user_type == 'standard':
-                accessible_analyses = Analysis.objects.filter(analysis_type__in=['normal', 'standard'])
-                inaccessible_analyses = Analysis.objects.filter(analysis_type='pro')
-            else:
-                accessible_analyses = Analysis.objects.filter(analysis_type='normal')
-                inaccessible_analyses = Analysis.objects.filter(analysis_type__in=['standard', 'pro'])
-        else:
-            accessible_analyses = Analysis.objects.filter(analysis_type='normal')
-            inaccessible_analyses = Analysis.objects.filter(analysis_type__in=['standard', 'pro'])
-
-    grouped_accessible_analyses = defaultdict(list)
-    grouped_inaccessible_analyses = defaultdict(list)
-
-    for analysis in accessible_analyses:
-        date = localdate(analysis.created_at)
-        grouped_accessible_analyses[date].append(analysis)
-
-    for analysis in inaccessible_analyses:
-        date = localdate(analysis.created_at)
-        grouped_inaccessible_analyses[date].append(analysis)
-
-    combined_analyses = {}
-    all_dates = sorted(
-        set(grouped_accessible_analyses.keys()).union(set(grouped_inaccessible_analyses.keys())),
-        reverse=True
-    )
-
-    for date in all_dates:
-        combined_analyses[date] = {
-            'accessible': grouped_accessible_analyses.get(date, []),
-            'inaccessible': grouped_inaccessible_analyses.get(date, [])
-        }
-
     context = {
-        'combined_analyses': combined_analyses,
+        'combined_analyses': _analyses_by_date(request.user),
     }
-
     return render(request, 'main/analyses_mobile.html', context)
