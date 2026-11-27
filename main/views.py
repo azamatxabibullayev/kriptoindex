@@ -1,6 +1,7 @@
 from collections import defaultdict
 from home.models import FearGreedIndex
 from .forms import NoteForm
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils.timezone import localdate
 from .models import VideoLesson, Information, Birja, Advice, Signal, News, Analysis, Lesson, Note, Indicator, Book
@@ -122,7 +123,6 @@ def analysis_view(request):
     grouped_accessible_analyses = defaultdict(list)
     grouped_inaccessible_analyses = defaultdict(list)
 
-
     for analysis in accessible_analyses:
         date = localdate(analysis.created_at)
         grouped_accessible_analyses[date].append(analysis)
@@ -130,7 +130,6 @@ def analysis_view(request):
     for analysis in inaccessible_analyses:
         date = localdate(analysis.created_at)
         grouped_inaccessible_analyses[date].append(analysis)
-
 
     combined_analyses = {}
     all_dates = sorted(
@@ -150,11 +149,13 @@ def analysis_view(request):
     return render(request, 'main/analyses.html', context)
 
 
+@login_required
 def note_list(request):
     notes = Note.objects.filter(user=request.user).order_by('-created_at')
     return render(request, 'main/note_list.html', {'notes': notes})
 
 
+@login_required
 def note_create(request):
     if request.method == 'POST':
         form = NoteForm(request.POST)
@@ -168,6 +169,7 @@ def note_create(request):
     return render(request, 'main/note_form.html', {'form': form})
 
 
+@login_required
 def note_edit(request, pk):
     note = get_object_or_404(Note, pk=pk, user=request.user)
     if request.method == 'POST':
@@ -180,6 +182,7 @@ def note_edit(request, pk):
     return render(request, 'main/note_edit.html', {'form': form, 'note': note})
 
 
+@login_required
 def note_delete(request, pk):
     note = get_object_or_404(Note, pk=pk, user=request.user)
     if request.method == 'POST':
@@ -188,6 +191,7 @@ def note_delete(request, pk):
     return render(request, 'main/note_confirm_delete.html', {'note': note})
 
 
+@login_required
 def note_details(request, pk):
     note = get_object_or_404(Note, pk=pk, user=request.user)
     return render(request, 'main/note_details.html', {'note': note})
@@ -222,7 +226,7 @@ def lesson_view(request):
 
 
 def lesson_detail(request, id):
-    lesson = Lesson.objects.get(id=id)
+    lesson = get_object_or_404(Lesson, id=id)
     page_number = request.GET.get('page', 1)
     context = {
         'lesson': lesson,
@@ -275,7 +279,7 @@ def indicator_view(request):
 
 
 def indicator_detail(request, id):
-    indicator = Indicator.objects.get(id=id)
+    indicator = get_object_or_404(Indicator, id=id)
     page_number = request.GET.get('page', 1)
 
     context = {
@@ -354,7 +358,7 @@ def mobile_lessons(request):
 
 
 def mobile_lesson_detail(request, id):
-    lesson = Lesson.objects.get(id=id)
+    lesson = get_object_or_404(Lesson, id=id)
     page_number = request.GET.get('page', 1)
 
     context = {
@@ -505,23 +509,24 @@ def mobile_indicator_view(request):
 
 
 def mobile_indicator_detail(request, id):
-    indicator = Indicator.objects.get(id=id)
+    indicator = get_object_or_404(Indicator, id=id)
     page_number = request.GET.get('page', 1)
 
     context = {
         'indicator': indicator,
         'id': indicator.id,
         'page_number': page_number,
-
     }
     return render(request, 'main/indicator_detail_mobile.html', context)
 
 
+@login_required(login_url='mobile_login')
 def mobile_note_list(request):
     notes = Note.objects.filter(user=request.user).order_by('-created_at')
     return render(request, 'main/note_list_mobile.html', {'notes': notes})
 
 
+@login_required(login_url='mobile_login')
 def mobile_note_create(request):
     if request.method == 'POST':
         form = NoteForm(request.POST)
@@ -535,11 +540,13 @@ def mobile_note_create(request):
     return render(request, 'main/note_form_mobile.html', {'form': form})
 
 
+@login_required(login_url='mobile_login')
 def mobile_note_details(request, pk):
     note = get_object_or_404(Note, pk=pk, user=request.user)
     return render(request, 'main/note_details_mobile.html', {'note': note, 'id': pk})
 
 
+@login_required(login_url='mobile_login')
 def mobile_note_edit(request, pk):
     note = get_object_or_404(Note, pk=pk, user=request.user)
     if request.method == 'POST':
@@ -552,6 +559,7 @@ def mobile_note_edit(request, pk):
     return render(request, 'main/note_edit_mobile.html', {'form': form, 'note': note})
 
 
+@login_required(login_url='mobile_login')
 def mobile_note_delete(request, pk):
     note = get_object_or_404(Note, pk=pk, user=request.user)
     if request.method == 'POST':
@@ -584,7 +592,6 @@ def mobile_analysis_view(request):
     grouped_accessible_analyses = defaultdict(list)
     grouped_inaccessible_analyses = defaultdict(list)
 
-
     for analysis in accessible_analyses:
         date = localdate(analysis.created_at)
         grouped_accessible_analyses[date].append(analysis)
@@ -592,7 +599,6 @@ def mobile_analysis_view(request):
     for analysis in inaccessible_analyses:
         date = localdate(analysis.created_at)
         grouped_inaccessible_analyses[date].append(analysis)
-
 
     combined_analyses = {}
     all_dates = sorted(

@@ -5,7 +5,7 @@ from django.utils import timezone
 
 
 class Command(BaseCommand):
-    help = 'Delete analyses older than 48 hours'
+    help = 'Delete analyses older than 120 hours'
 
     def handle(self, *args, **kwargs):
         time_threshold = timezone.now() - datetime.timedelta(hours=120)

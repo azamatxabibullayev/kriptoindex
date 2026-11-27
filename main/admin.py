@@ -22,4 +22,3 @@ admin.site.register(Note)
 class AnalysisAdmin(admin.ModelAdmin):
     list_display = ('title', 'analysis_type', 'created_at')
     list_filter = ('analysis_type', 'created_at')
-

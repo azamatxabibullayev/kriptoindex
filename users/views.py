@@ -35,9 +35,7 @@ def warning(request):
         if 'accept' in request.POST:
             user_id = request.session.pop('pending_user_id', None)
             if user_id:
-                from django.contrib.auth import get_user_model
-                User = get_user_model()
-                user = User.objects.get(id=user_id)
+                user = CustomUser.objects.get(id=user_id)
                 login(request, user)
                 return redirect('profile')
         return redirect('register')
@@ -189,9 +187,7 @@ def mobile_warning(request):
         if 'accept' in request.POST:
             user_id = request.session.pop('pending_user_id', None)
             if user_id:
-                from django.contrib.auth import get_user_model
-                User = get_user_model()
-                user = User.objects.get(id=user_id)
+                user = CustomUser.objects.get(id=user_id)
                 login(request, user)
                 return redirect('mobile_profile')
         return redirect('mobile_register')

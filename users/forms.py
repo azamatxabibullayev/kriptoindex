@@ -1,8 +1,7 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from django.contrib.auth.forms import UserChangeForm
 from .models import CustomUser, PremiumUser
 from django.utils.translation import gettext_lazy as _
-from django.core.exceptions import ValidationError
 
 
 class CustomUserCreationForm(forms.ModelForm):
