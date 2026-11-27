@@ -1,7 +1,5 @@
-from django.utils import timezone
-from datetime import timedelta
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm, AuthenticationForm
 from django.contrib.auth.tokens import default_token_generator
@@ -10,7 +8,7 @@ from django.template.loader import render_to_string
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from .forms import CustomUserCreationForm, ProfileUpdateForm
-from .models import CustomUser, PremiumUser
+from .models import CustomUser
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views import View
@@ -80,26 +78,6 @@ def user_login(request):
 def user_logout(request):
     logout(request)
     return redirect('login')
-
-
-def handle_payment(user_id, premium_type):
-    now = timezone.now()
-    expired_users = PremiumUser.objects.filter(subscription_end__lt=now)
-    for premium_user in expired_users:
-        premium_user.delete()
-
-    user = get_object_or_404(CustomUser, id=user_id)
-    subscription_start = timezone.now()
-    subscription_end = subscription_start + timedelta(days=30)
-    premium_user, created = PremiumUser.objects.update_or_create(
-        user=user,
-        defaults={
-            'premium_type': premium_type,
-            'subscription_start': subscription_start,
-            'subscription_end': subscription_end,
-        }
-    )
-    return premium_user
 
 
 def password_reset_request(request):

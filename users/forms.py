@@ -62,16 +62,6 @@ class PremiumUserForm(forms.ModelForm):
         return user
 
 
-class PasswordResetRequestForm(forms.Form):
-    email = forms.EmailField(
-        max_length=254,
-        widget=forms.EmailInput(attrs={
-            'class': 'reset-input',
-            'placeholder': _('Foydalanuvchi email'),
-        })
-    )
-
-
 class ProfileUpdateForm(forms.ModelForm):
     class Meta:
         model = CustomUser
