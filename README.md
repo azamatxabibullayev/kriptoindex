@@ -27,6 +27,7 @@ My first real-world commercial project, built for a client. The platform ran at 
 - django-crontab
 - SQLite
 - gunicorn
+- WhiteNoise
 - Docker
 - nginx
 - Let's Encrypt (certbot)
@@ -78,7 +79,7 @@ The `web` service reads `.env`, applies migrations, and serves the app with guni
 docker compose up --build web
 ```
 
-For local use, `.env` must contain `DEBUG=True` and `ALLOWED_HOSTS=localhost,127.0.0.1`. gunicorn does not serve the admin's static files, so use `runserver` if you need the styled admin locally.
+For local use, `.env` must contain `DEBUG=True` and `ALLOWED_HOSTS=localhost,127.0.0.1`. Static files, including the admin's, are collected on start and served by WhiteNoise, so no nginx is needed for them. Outside Docker, run `python manage.py collectstatic` before starting gunicorn.
 
 With `DEBUG=False`, the app enforces HTTPS: it redirects HTTP to HTTPS, uses secure cookies, and sends HSTS headers. It expects a reverse proxy that terminates TLS and sets `X-Forwarded-Proto`. If the proxy already handles the redirect, set `SECURE_SSL_REDIRECT=False`.
 
@@ -103,3 +104,5 @@ python manage.py test
 
 - Mobile views and templates are duplicated from the desktop ones; they would be merged into responsive templates in a rewrite.
 - Registration has no email verification.
+- Uploaded media files are served publicly; only the pages are access-controlled.
+- Scheduled jobs (django-crontab) require cron on the host and do not run inside the Docker image.
