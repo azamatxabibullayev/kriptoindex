@@ -33,6 +33,8 @@ My first real-world commercial project, built for a client. The platform ran at 
 - Let's Encrypt (certbot)
 
 ## Screenshots
+<img width="1902" height="923" alt="home" src="https://github.com/user-attachments/assets/06a07ea3-c732-44ff-be1e-7f3e3878d5d4" />
+<img width="393" height="825" alt="mobile" src="https://github.com/user-attachments/assets/16ea7d7d-f833-4d6d-bef6-b3feb277a078" />
 
 ## Getting started
 
