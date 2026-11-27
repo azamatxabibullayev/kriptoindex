@@ -4,15 +4,20 @@ from users.models import PremiumUser
 
 
 class Command(BaseCommand):
-    help = 'Checks and updates user subscriptions'
+    help = 'Removes expired subscriptions and returns their users to the free tier'
 
     def handle(self, *args, **kwargs):
-        now = timezone.now()
-        expired_subscriptions = PremiumUser.objects.filter(subscription_end__lte=now)
+        expired_subscriptions = PremiumUser.objects.filter(
+            subscription_end__lte=timezone.now()
+        ).select_related('user')
 
+        count = 0
         for premium_user in expired_subscriptions:
-            premium_user.user.is_premium = False
-            premium_user.user.save()
+            user = premium_user.user
+            if user.user_type != 'normal':
+                user.user_type = 'normal'
+                user.save(update_fields=['user_type'])
             premium_user.delete()
+            count += 1
 
-        self.stdout.write(self.style.SUCCESS('Successfully updated expired subscriptions.'))
+        self.stdout.write(self.style.SUCCESS(f'Expired {count} subscription(s).'))

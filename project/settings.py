@@ -33,6 +33,13 @@ INSTALLED_APPS = [
     'home',
     'modeltranslation',
     'widget_tweaks',
+    'django_crontab',
+]
+
+# Register with `python manage.py crontab add` (requires cron on the host).
+CRONJOBS = [
+    ('0 * * * *', 'django.core.management.call_command', ['check_subscriptions']),
+    ('0 0 * * *', 'django.core.management.call_command', ['delete_old_analyses']),
 ]
 
 MIDDLEWARE = [
