@@ -14,7 +14,8 @@ My first real-world commercial project, built for a client. The platform ran at 
 - Fear & Greed Index
 - Personal notes (CRUD)
 - Registration, profile, and password reset via email
-- Premium subscription plans (Free / Standard / Pro)
+- Premium subscription plans (Free / Standard / Pro) with per-plan access to lessons, indicators, books, and analyses
+- Scheduled jobs that expire subscriptions and clean up old analyses
 - Uzbek and Russian languages
 - Separate mobile version
 
@@ -25,6 +26,7 @@ My first real-world commercial project, built for a client. The platform ran at 
 - django-modeltranslation
 - django-crontab
 - SQLite
+- gunicorn
 - Docker
 - nginx
 - Let's Encrypt (certbot)
@@ -46,8 +48,11 @@ Then fill in the values in `.env`:
 | `SECRET_KEY` | Django secret key (required) |
 | `DEBUG` | `True` or `False` (defaults to `False`) |
 | `ALLOWED_HOSTS` | Comma-separated hosts, e.g. `localhost,127.0.0.1` |
+| `CSRF_TRUSTED_ORIGINS` | Comma-separated origins for production, e.g. `https://example.com` |
+| `SECURE_SSL_REDIRECT` | `True` (default) or `False`; only used when `DEBUG=False` |
 | `EMAIL_HOST_USER` | SMTP username (Gmail) used for password reset emails |
 | `EMAIL_HOST_PASSWORD` | SMTP password or app password |
+| `DEFAULT_FROM_EMAIL` | Sender address for emails (defaults to `EMAIL_HOST_USER`) |
 
 ### Run locally (pip)
 
@@ -67,10 +72,34 @@ The site is available at http://127.0.0.1:8000/. Set `DEBUG=True` and `ALLOWED_H
 docker compose up --build
 ```
 
-The `web` service reads `.env` and listens on port 8000. The `nginx` and `certbot` services expect an nginx config and Let's Encrypt certificates on the host, so for local use you can start only the web service:
+The `web` service reads `.env`, applies migrations, and serves the app with gunicorn on port 8000. The `nginx` and `certbot` services expect an nginx config and Let's Encrypt certificates on the host, so for local use you can start only the web service:
 
 ```bash
 docker compose up --build web
 ```
 
-For local use, `.env` must contain `DEBUG=True` and `ALLOWED_HOSTS=localhost,127.0.0.1`. With `DEBUG=False`, the development server does not serve static or media files, and requests to hosts not listed in `ALLOWED_HOSTS` are rejected.
+For local use, `.env` must contain `DEBUG=True` and `ALLOWED_HOSTS=localhost,127.0.0.1`. gunicorn does not serve the admin's static files, so use `runserver` if you need the styled admin locally.
+
+With `DEBUG=False`, the app enforces HTTPS: it redirects HTTP to HTTPS, uses secure cookies, and sends HSTS headers. It expects a reverse proxy that terminates TLS and sets `X-Forwarded-Proto`. If the proxy already handles the redirect, set `SECURE_SSL_REDIRECT=False`.
+
+### Scheduled jobs
+
+On a host with cron, register the jobs defined in `CRONJOBS`:
+
+```bash
+python manage.py crontab add
+```
+
+- `check_subscriptions` (hourly) removes expired subscriptions.
+- `delete_old_analyses` (daily) deletes analyses older than 120 hours.
+
+### Run the tests
+
+```bash
+python manage.py test
+```
+
+## Known limitations
+
+- Mobile views and templates are duplicated from the desktop ones; they would be merged into responsive templates in a rewrite.
+- Registration has no email verification.
