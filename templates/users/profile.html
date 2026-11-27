@@ -134,6 +134,16 @@
         text-decoration: underline;
     }
 
+    button.logout-link {
+        background: none;
+        border: 0;
+        padding: 0;
+        width: 100%;
+        font-family: inherit;
+        text-align: inherit;
+        cursor: pointer;
+    }
+
     .subscription-details {
         margin-top: 30px;
     }
@@ -230,9 +240,12 @@
 
 
     {% if user.is_authenticated %}
-    <a href="{% url 'logout' %}" class="logout-link">
-        <span class="material-icons">logout</span> {% blocktrans %}Chiqish{% endblocktrans %}
-    </a>
+    <form method="post" action="{% url 'logout' %}" style="display: contents;">
+        {% csrf_token %}
+        <button type="submit" class="logout-link">
+            <span class="material-icons">logout</span> {% blocktrans %}Chiqish{% endblocktrans %}
+        </button>
+    </form>
     {% endif %}
         <div class="social-buttons">
         <a href="https://www.instagram.com/kripto.index" target="_blank" class="social-button">

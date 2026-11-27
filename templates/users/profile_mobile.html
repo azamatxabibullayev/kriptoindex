@@ -80,6 +80,16 @@
         text-decoration: underline;
     }
 
+    button.logout-link {
+        background: none;
+        border: 0;
+        padding: 0;
+        width: 100%;
+        font-family: inherit;
+        text-align: inherit;
+        cursor: pointer;
+    }
+
     .social-buttons {
         margin-top: 20px;
         display: flex;
@@ -153,9 +163,12 @@
         {% blocktrans %}Profilni o'zgartirish{% endblocktrans %}
     </button>
 
-    <a href="{% url 'mobile_logout' %}" class="logout-link">
-        {% blocktrans %}Chiqish{% endblocktrans %}
-    </a>
+    <form method="post" action="{% url 'mobile_logout' %}" style="display: contents;">
+        {% csrf_token %}
+        <button type="submit" class="logout-link">
+            {% blocktrans %}Chiqish{% endblocktrans %}
+        </button>
+    </form>
 
     <div class="social-buttons">
         <a href="https://www.instagram.com/kripto.index" target="_blank" class="social-button">

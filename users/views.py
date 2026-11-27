@@ -14,6 +14,7 @@ from .models import CustomUser, PremiumUser
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views import View
+from django.views.decorators.http import require_POST
 from django.utils.translation import gettext_lazy as _
 
 
@@ -75,6 +76,7 @@ def user_login(request):
     return render(request, 'users/login.html', {'form': form})
 
 
+@require_POST
 def user_logout(request):
     logout(request)
     return redirect('login')
@@ -275,6 +277,7 @@ def mobile_password_reset_confirm(request, uidb64=None, token=None):
         return render(request, 'users/password_reset_invalid_mobile.html')
 
 
+@require_POST
 def mobile_user_logout(request):
     logout(request)
     return redirect('mobile_login')
