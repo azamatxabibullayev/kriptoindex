@@ -17,6 +17,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the project files
 COPY . /app/
 
+# Collect static files for WhiteNoise (the secret key is only needed to load the settings)
+RUN SECRET_KEY=build-only python manage.py collectstatic --noinput
+
 # Expose the port the app runs on
 EXPOSE 8000
 
