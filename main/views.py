@@ -235,7 +235,6 @@ def indicator_view(request):
     context = {
         'indicators': page_obj,
         'page_obj': page_obj,
-        'user_type': getattr(user, 'user_type', 'anonymous'),
         'is_premium': has_subscription(user),
         'query': query,
     }
@@ -422,7 +421,6 @@ def mobile_indicator_view(request):
     context = {
         'indicators': page_obj,
         'page_obj': page_obj,
-        'user_type': getattr(user, 'user_type', 'anonymous'),
         'is_premium': has_subscription(user),
         'query': query,
     }
