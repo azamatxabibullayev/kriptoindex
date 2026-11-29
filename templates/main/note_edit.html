@@ -49,7 +49,6 @@
         height: 24px;
     }
 
-    /* Enlarging form elements */
     .note-name-input input {
         width: 100%;
         padding: 15px 30px;
@@ -68,7 +67,7 @@
 
     .note-content textarea {
         width: 100%;
-        height: 250px; /* Increased height */
+        height: 250px;
         padding: 7px 30px;
         background-color: transparent;
         border: none;
@@ -76,15 +75,14 @@
         resize: none;
         font-family: Krub, sans-serif;
         font-size: 18px;
-        line-height: 40px; /* Match line-height to stripe spacing */
-        /* Stripe effect in textarea */
+        line-height: 40px;
         background-image: repeating-linear-gradient(
             to bottom,
             transparent 0px,
-            transparent 38px, /* Adjust this to control the height of the gap */
+            transparent 38px,
             rgba(251, 139, 93, 1) 39px
         );
-        background-size: 100% 40px; /* Match background size to line-height */
+        background-size: 100% 40px;
         margin-top: 20px;
     }
 
@@ -115,26 +113,24 @@
         background-color: #ff9b73;
     }
 
-    /* Custom scrollbar styling for the textarea */
     .note-content textarea::-webkit-scrollbar {
-        width: 12px; /* Scrollbar width */
+        width: 12px;
     }
 
     .note-content textarea::-webkit-scrollbar-track {
-        background: #3e2a4d; /* Scrollbar track background color */
+        background: #3e2a4d;
     }
 
     .note-content textarea::-webkit-scrollbar-thumb {
-        background-color: #fb8b5d; /* Scrollbar thumb color */
-        border-radius: 10px; /* Rounded corners for the scrollbar */
-        border: 3px solid #3e2a4d; /* Adds space between the thumb and the track */
+        background-color: #fb8b5d;
+        border-radius: 10px;
+        border: 3px solid #3e2a4d;
     }
 
     .note-content textarea::-webkit-scrollbar-thumb:hover {
-        background-color: #ff9b73; /* Hover effect on scrollbar thumb */
+        background-color: #ff9b73;
     }
 
-    /* Media query adjustments */
     @media (max-width: 991px) {
         .note-name-input input,
         .note-content textarea {

@@ -21,7 +21,6 @@
             padding-left: 70px;
         }
 
-        /* Custom scrollbar styles */
         body::-webkit-scrollbar {
             width: 10px;
         }
@@ -218,7 +217,6 @@
             visibility: visible;
         }
 
-        /* Settings dropdown styling */
         .settings-container {
             position: relative;
         }
@@ -322,7 +320,6 @@
                          style="width: 40px; height: 40px; border-radius: 8px; margin-top: -5px;">
                 </a>
             </li>
-            <!-- Settings with Dropdown for Language -->
             <li class="settings-container">
                 <button class="settings-button" onclick="toggleSettings()">
                     <img src="/media/settings.png" alt="Settings"/>
@@ -381,7 +378,6 @@
         <p><a href="{% url 'register' %}" style="color:#FFFFFF; text-decoration:none;">{% blocktrans %}Registratsiya{% endblocktrans %}</a></p>
         {% endif %}
 
-        <!-- Sidebar Menu -->
         <ul>
             <li>
                 {% url 'landing_page' as landing_page_url %}
@@ -476,16 +472,12 @@
         });
 
         document.addEventListener("DOMContentLoaded", function () {
-            // Get all the sidebar links
             const menuItems = document.querySelectorAll('.sidebar ul li a');
 
-            // Get the current URL path
             const currentPath = window.location.pathname;
 
-            // Loop through each menu item to check if the href matches the current path
             menuItems.forEach(function (menuItem) {
                 if (menuItem.getAttribute('href') === currentPath) {
-                    // Add 'active' class to the matching menu item
                     menuItem.parentElement.classList.add('active');
                 }
             });

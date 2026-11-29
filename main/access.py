@@ -3,8 +3,6 @@ from functools import wraps
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 
-# Content types (normal / standard / pro) each subscription plan can open.
-# No active subscription means the free tier.
 CONTENT_TYPES_BY_PLAN = {
     None: ['normal'],
     'standard': ['normal', 'standard'],

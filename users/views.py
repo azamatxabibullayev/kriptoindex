@@ -150,8 +150,6 @@ class UpdateProfileView(LoginRequiredMixin, View):
             return render(request, 'users/update_profile.html', context=context)
 
 
-# MOBILE MODE
-
 def mobile_register(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST, request.FILES)

@@ -272,8 +272,6 @@ def book_view(request, book_id):
     return render(request, 'main/book_view.html', context)
 
 
-# MOBILE MODE
-
 def mobile_landing(request):
     fear_greed_index_image = FearGreedIndex.objects.last()
     context = {
